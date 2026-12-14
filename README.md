@@ -1,0 +1,24 @@
+# Stock reservation with Camunda 8 and Python
+
+This project will demonstrate how a BPMN process and a Python worker coordinate a stock reservation for a single order.
+
+## Example order
+
+An order requests two laptops. If five are available, the worker reserves two, leaving three, and returns a reservation ID. If only one is available, the order is rejected and the stock count stays unchanged.
+
+## How the parts fit together
+
+1. The BPMN diagram defines the steps and possible outcomes of an order.
+2. Camunda runs the process. When it reaches **Reserve stock**, it creates a job and waits for its outcome.
+3. A Python worker requests the job, checks inventory, and reports the result to Camunda.
+4. Camunda follows the corresponding path to **Order confirmed** or **Order rejected**.
+
+A temporary inventory outage should trigger a retry. If the worker stops after saving a reservation, processing the same order again should leave the stock count unchanged.
+
+## Build plan
+
+- [x] Define the workflow and expected outcomes.
+- [ ] Start Camunda 8 locally with Docker Compose and open Operate.
+- [ ] Deploy the BPMN model and inspect a waiting job.
+- [ ] Connect a Python worker and verify the inventory change.
+- [ ] Demonstrate rejection, retries, and recovery after a worker restart.
