@@ -61,3 +61,15 @@ In the first terminal, check the inventory and submit another order.
 ```
 
 On a fresh database, first-demo leaves three laptops. Compare the reservation ID in SQLite with the process variables in Operate. The second order reaches **Order rejected** via the interrupting error boundary event and leaves three laptops. Repeating the first command from step 2 that submits first-demo creates a new process instance but reuses the reservation.
+
+## 4. Rehearse failures
+
+Stop the normal worker with Ctrl+C. Run only one worker at a time. Each flag affects every job this worker receives. Use the first terminal to submit orders and the second to switch workers.
+
+| Worker command | Order command | Expected result |
+| --- | --- | --- |
+| `.venv/bin/python worker.py --failures 2` | `.venv/bin/python demo.py order 1` | Two five-second delays, then confirmation |
+| `.venv/bin/python worker.py --crash` | `.venv/bin/python demo.py order 1` | Exit 42 after saving. Inspect inventory, restart normally and compare the ID and balance |
+| `.venv/bin/python worker.py --failures 3` | `.venv/bin/python demo.py order 1` | Incident after three failed attempts. Restart normally and retry the incident in Operate |
+
+Use fresh orders and enough inventory. Run the crash case with the normal worker restarted **without** flags. Once the 15-second job lease expires, look for **reused** in the terminal. A timeout allows redelivery without consuming a retry. An explicit failure decrements retries. Only the demo flags inject outages and exits.
