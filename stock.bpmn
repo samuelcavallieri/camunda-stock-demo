@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+ xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+ xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+ xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+ xmlns:zeebe="http://camunda.org/schema/zeebe/1.0"
+ id="Definitions" targetNamespace="https://example.org/stock">
+  <bpmn:error id="StockError" errorCode="OUT_OF_STOCK" name="Out of stock"/>
+  <bpmn:process id="stock-reservation" name="Stock reservation" isExecutable="true">
+    <bpmn:startEvent id="Received" name="Order received">
+      <bpmn:outgoing>StartFlow</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:serviceTask id="Reserve" name="Reserve stock">
+      <bpmn:extensionElements>
+        <zeebe:taskDefinition type="reserve-stock" retries="3"/>
+      </bpmn:extensionElements>
+      <bpmn:incoming>StartFlow</bpmn:incoming>
+      <bpmn:outgoing>SuccessFlow</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:boundaryEvent id="Shortage" name="Out of stock" attachedToRef="Reserve">
+      <bpmn:outgoing>RejectFlow</bpmn:outgoing>
+      <bpmn:errorEventDefinition errorRef="StockError"/>
+    </bpmn:boundaryEvent>
+    <bpmn:endEvent id="Confirmed" name="Order confirmed">
+      <bpmn:incoming>SuccessFlow</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:endEvent id="Rejected" name="Order rejected">
+      <bpmn:incoming>RejectFlow</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="StartFlow" sourceRef="Received" targetRef="Reserve"/>
+    <bpmn:sequenceFlow id="SuccessFlow" sourceRef="Reserve" targetRef="Confirmed"/>
+    <bpmn:sequenceFlow id="RejectFlow" sourceRef="Shortage" targetRef="Rejected"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram">
+    <bpmndi:BPMNPlane id="Plane" bpmnElement="stock-reservation">
+      <bpmndi:BPMNShape id="Received_di" bpmnElement="Received">
+        <dc:Bounds x="150" y="120" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="123" y="163" width="90" height="25"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Reserve_di" bpmnElement="Reserve">
+        <dc:Bounds x="280" y="98" width="120" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Confirmed_di" bpmnElement="Confirmed">
+        <dc:Bounds x="510" y="120" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="483" y="163" width="90" height="25"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Shortage_di" bpmnElement="Shortage">
+        <dc:Bounds x="322" y="160" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="365" y="190" width="90" height="25"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Rejected_di" bpmnElement="Rejected">
+        <dc:Bounds x="510" y="270" width="36" height="36"/>
+        <bpmndi:BPMNLabel><dc:Bounds x="483" y="313" width="90" height="25"/></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="Start_di" bpmnElement="StartFlow">
+        <di:waypoint x="186" y="138"/>
+        <di:waypoint x="280" y="138"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Success_di" bpmnElement="SuccessFlow">
+        <di:waypoint x="400" y="138"/>
+        <di:waypoint x="510" y="138"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Reject_di" bpmnElement="RejectFlow">
+        <di:waypoint x="340" y="196"/>
+        <di:waypoint x="340" y="288"/>
+        <di:waypoint x="510" y="288"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

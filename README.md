@@ -33,3 +33,14 @@ curl --retry 60 --retry-connrefused --retry-delay 2 -fsS http://localhost:8080/v
 ```
 
 Open [Operate](http://localhost:8080/operate/) with **demo / demo**. The dashboard starts empty. The engine runs workflows and Operate shows their history. This single-node setup uses embedded H2 for the history view. The REST API has no authentication and the port is bound to localhost for this exercise.
+
+## 2. Deploy the diagram and start an order
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python demo.py deploy
+.venv/bin/python demo.py order 2 --id first-demo
+```
+
+Deploying registers a workflow definition. Starting an order creates a separate instance of that definition. In Operate, open **Stock reservation** and select the printed instance key. Before the worker starts, **Reserve stock** stays active. Its job type is `reserve-stock`. The history view may take a few seconds to update.
