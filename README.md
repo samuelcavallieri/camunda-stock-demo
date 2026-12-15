@@ -44,3 +44,20 @@ python3 -m venv .venv
 ```
 
 Deploying registers a workflow definition. Starting an order creates a separate instance of that definition. In Operate, open **Stock reservation** and select the printed instance key. Before the worker starts, **Reserve stock** stays active. Its job type is `reserve-stock`. The history view may take a few seconds to update.
+
+## 3. Run the Python worker
+
+Keep this running in a second terminal at the repository root.
+
+```sh
+.venv/bin/python worker.py
+```
+
+In the first terminal, check the inventory and submit another order.
+
+```sh
+.venv/bin/python inventory.py
+.venv/bin/python demo.py order 10
+```
+
+On a fresh database, first-demo leaves three laptops. Compare the reservation ID in SQLite with the process variables in Operate. The second order reaches **Order rejected** via the interrupting error boundary event and leaves three laptops. Repeating the first command from step 2 that submits first-demo creates a new process instance but reuses the reservation.
