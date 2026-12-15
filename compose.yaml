@@ -1,0 +1,23 @@
+name: camunda-stock-demo
+services:
+  init:
+    image: camunda/camunda:8.9.31
+    user: "0:0"
+    entrypoint: ["chown", "1001:1001", "/usr/local/camunda/camunda-data"]
+    volumes:
+      - history:/usr/local/camunda/camunda-data
+  camunda:
+    image: camunda/camunda:8.9.31
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8080:8080"
+    mem_limit: 2g
+    volumes:
+      - history:/usr/local/camunda/camunda-data
+      - engine:/usr/local/camunda/data
+      - ./application.yaml:/usr/local/camunda/config/application.yaml:ro
+volumes:
+  history:
+  engine:

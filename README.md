@@ -22,3 +22,14 @@ A temporary inventory outage should trigger a retry. If the worker stops after s
 - [ ] Deploy the BPMN model and inspect a waiting job.
 - [ ] Connect a Python worker and verify the inventory change.
 - [ ] Demonstrate rejection, retries, and recovery after a worker restart.
+
+## 1. Start Camunda
+
+Use Docker Desktop and Python 3.11+ on macOS. Run all commands from the repository root.
+
+```sh
+docker compose up -d
+curl --retry 60 --retry-connrefused --retry-delay 2 -fsS http://localhost:8080/v2/topology
+```
+
+Open [Operate](http://localhost:8080/operate/) with **demo / demo**. The dashboard starts empty. The engine runs workflows and Operate shows their history. This single-node setup uses embedded H2 for the history view. The REST API has no authentication and the port is bound to localhost for this exercise.
